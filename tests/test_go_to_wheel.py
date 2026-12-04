@@ -2,6 +2,7 @@
 
 import os
 import platform
+import stat
 import subprocess
 import sys
 import tempfile
@@ -139,6 +140,13 @@ class TestBuildWheels:
             # Check binary exists (with or without .exe)
             binary_files = [n for n in names if n.startswith("go_example/bin/")]
             assert len(binary_files) == 1
+
+            # Check binary has Unix executable permissions in zip metadata
+            info = whl.getinfo(binary_files[0])
+            assert info.create_system == 3
+            unix_mode = info.external_attr >> 16
+            assert stat.S_ISREG(unix_mode)
+            assert stat.S_IMODE(unix_mode) & 0o111 == 0o111
 
             # Check dist-info files
             assert any("METADATA" in n for n in names)

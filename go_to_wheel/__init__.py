@@ -290,8 +290,9 @@ def build_wheel(
             # Set executable permission for binary
             if "/bin/" in file_path:
                 info = zipfile.ZipInfo(file_path)
+                info.create_system = 3  # Unix
                 # Set Unix permissions: rwxr-xr-x (0755)
-                info.external_attr = (stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH) << 16
+                info.external_attr = (stat.S_IFREG | stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH) << 16
                 whl.writestr(info, content)
             else:
                 whl.writestr(file_path, content)
